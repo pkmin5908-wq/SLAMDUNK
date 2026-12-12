@@ -613,12 +613,14 @@ function dedupeNames(){
   const by={},all=new Set();
   for(const t of Object.keys(S.teams))for(const p of S.teams[t].players){(by[p.name]=by[p.name]||[]).push({t,p});all.add(p.name)}
   S.pAlias={};
-  const SY='민준서현우진도지승태재성동상영건찬하시주정석철수훈혁규병종광기범원윤한호빈환웅일',SU=SUR.concat(['노','하']);
+  const SU='김 김 이 이 박 박 최 정 강 조 윤 장 임 한 오 서 신 권 황 안 송 류 전 홍 고 문 양 손 배 백 허 유 남 심 노 하 곽 성 차 주 우 구 나 민 진 엄 채 원 천 방 공 변 염 여 추 도 소 석 선 설 마'.split(' '),GV=Array.from(new Set(GIV.concat('민준 서준 도윤 예준 시우 하준 주원 지호 지후 준우 준서 건우 현우 도현 지훈 우진 선우 서진 민재 현준 연우 유준 정우 승우 승현 시윤 준혁 은우 지환 승민 지우 유찬 윤우 민성 준영 시후 진우 지원 수혁 재윤 시현 동현 태윤 민규 재원 한결 현서 민우 서우 은호 재민 태양 도훈 하람 이준 주안 지안 강민 태민 재현 성민 상우 민혁 태훈 진혁 우석 영민 기현 건호 동욱 현수 정민 성훈 성현 성진 성준 성우 성원 성호 상현 상훈 상민 상준 영호 영훈 영진 영수 영우 영준 영재 진호 진수 진영 진성 진환 정훈 정호 정현 정수 정진 정혁 정환 종현 종훈 종민 종호 종원 종수 종혁 동민 동혁 동준 동원 동우 동건 동진 동수 동하 태식 태호 태준 태진 태환 태완 태혁 태웅 태섭 대현 대호 대성 대영 대훈 대진 대원 대윤 광수 광호 광민 광진 광현 광훈 기훈 기태 기범 기영 기혁 기석 기찬 기성 규민 규현 규성 규진 규혁 규원 규빈 병철 병훈 병주 병호 병현 철민 철호 철수 철훈 철우 철환 수호 수민 수현 수빈 수영 수원 수찬 수훈 석현 석진 석훈 석민 석호 석준 석우 승호 승훈 승준 승환 승원 승찬 승재 승진 승빈 승혁 승기 승규 시원 시온 시완 시훈 시환 시혁 도진 도영 도원 도겸 도건 도하 도준 도혁 도완 건희 건영 건민 건혁 건준 건웅 건욱 건훈 하성 하진 하영 하빈 한솔 한별 한울 한빈 한규 한수 한영 한주 한성 한진 해성 해준 해원 해찬 형준 형우 형진 형민 형석 형근 형주 형식 형철 혁준 혁민 혁진 혁수 혁재 혁주 호준 호진 호연 호성 호영 호민 호현 호석 호철 호동 홍준 홍민 홍진 홍석 홍철 환희 환민 환영 효준 효민 효성 우빈 우현 우성 우혁 우영 우민 우준 우찬 우재 윤호 윤성 윤재 윤수 윤민 윤혁 윤환 윤찬 윤석 윤기 은성 은찬 은혁 은수 은규 재훈 재혁 재성 재호 재우 재영 재석 재환 재찬 재빈 재진 재준 재욱 재인 정원 지성 지석 지민 지빈 지완 지한 지섭 진석 진규 진욱 진원 진서 찬영 찬우 찬혁 찬호 찬수 찬희 찬양 창민 창현 창호 창진 창수 창훈 창근 충민 충현 충호 치훈 준석 준호 준기 준수 준범 준형 준환 준성 준원 준하 준휘 현민 현석 현성 현진 현호 현빈 현기 현철 현욱 현식 현태 휘성 휘준 휘찬 희준 희성 희재 희찬 희수'.split(' '))));/* 성 약 90개 × 이름 약 600개 ≈ 5만 조합. 같은 이름은 최대 3명까지 */
+  const cnt={};for(const n of all)cnt[n]=1;const tn={};for(const t of Object.keys(S.teams))tn[t]=new Set(S.teams[t].players.map(p=>p.name));
   for(const [nm,l] of Object.entries(by)){if(l.length<2)continue;
     l.sort((a,b)=>(hasPh(b.t,nm)?1:0)-(hasPh(a.t,nm)?1:0)||rawOvr(b.p)-rawOvr(a.p));
     for(const x of l.slice(1)){let h=0;for(const c of x.t+'|'+nm)h=(h*131+c.charCodeAt(0))>>>0;let nn,g=0;
-      do{const nx=()=>{h=(Math.imul(h^(h>>>15),0x2c1b3c6d)+0x297a2d39)>>>0;h^=h>>>13;return (h>>>8)};const a=SU[nx()%SU.length],b=GIV[nx()%GIV.length];nn=a+b}while(all.has(nn)&&g++<3000);
-      all.add(nn);if(hasPh(x.t,nm))S.pAlias[x.t+'|'+nn]=nm;
+      const nx=()=>{h=(Math.imul(h^(h>>>15),0x2c1b3c6d)+0x297a2d39)>>>0;h^=h>>>13;return (h>>>8)};
+      do{const a=SU[nx()%SU.length],b=GV[nx()%GV.length];nn=a+b;g++}while(((cnt[nn]||0)>=(g<800?1:g<2000?2:3)||tn[x.t].has(nn))&&g<4000);
+      cnt[nn]=(cnt[nn]||0)+1;all.add(nn);tn[x.t].delete(nm);tn[x.t].add(nn);if(hasPh(x.t,nm))S.pAlias[x.t+'|'+nn]=nm;
       x.p.name=nn;const tm=S.teams[x.t];if(tm.active)tm.active=tm.active.map(n=>n===nm?nn:n)}}
 }
 function initWorld(school,data,coach){
@@ -2255,7 +2257,7 @@ $('main').addEventListener('click',e=>{if(UI.tab!=='players')return;let b;
     renderPlayers()}});
 function playerModal(name){
   const p=S.teams[S.school].players.find(x=>x.name===name);if(!p)return;const _tm=S.teams[S.school],o=ovr(p)+(_tm.active.includes(p.name)&&TWINS[p.name]&&_tm.active.includes(TWINS[p.name])?TW_BONUS:0),cur=pSeasonNow(name),car=(S.pcar&&S.pcar[name])||[],aw=pAwards(name);
-  const all=careerRows(name).filter(r=>r.g>0||String(r.y).includes('진행')&&r.sch===S.school);
+  const all=careerRows(name,S.school).filter(r=>r.g>0||String(r.y).includes('진행')&&r.sch===S.school);
   const tot=all.reduce((a,r)=>{a.g+=r.g;a.pts+=r.pts;a.reb+=r.reb;a.ast+=r.ast;a.stl+=r.stl;a.blk+=r.blk;return a},{g:0,pts:0,reb:0,ast:0,stl:0,blk:0});
   const pg=(v,g)=>g?(v/g).toFixed(1):'-';
   const row=(y,r)=>`<tr><td>${y}</td><td><small>${esc(r.sch||'')}</small></td><td>${r.g}</td><td>${pg(r.pts,r.g)}</td><td>${pg(r.reb,r.g)}</td><td>${pg(r.ast,r.g)}</td><td>${pg(r.stl,r.g)}</td><td>${pg(r.blk,r.g)}</td></tr>`;
@@ -2280,14 +2282,15 @@ function coachTitleLine(){const L=S.coachCar||[],c=S.cLog||[],t=f=>L.filter(f).l
   const row=(l,w,r)=>`<span>${l} <b>${w}</b>${r?` <small>(준우승 ${r})</small>`:''}</span>`;
   return `<div class="awc" style="margin-bottom:6px"><span>🏆 감독 통산</span>${row('인터하이',t(r=>r.nat==='우승'),t(r=>r.nat==='준우승'))}${row('겨울선발전',t(r=>r.win==='우승'),t(r=>r.win==='준우승'))}${row('국스포',g(/국민스포츠대회 우승/),g(/국민스포츠대회 준우승/))}${row('U19 월드컵',t(r=>r.kor==='우승'),t(r=>r.kor==='준우승'))}</div>`}
 /* 통산 기록: 우리 학교 기록 + 다른 학교 기록(전학 전후 모두) + 진행 중 시즌(학교별) */
-function careerRows(name){const rows=[];(S.pcar&&S.pcar[name]||[]).forEach(r=>rows.push({...r,sch:r.s||((S.coachCar||[]).find(c=>c.y===parseInt(r.y))||{}).school||S.school}));/* 그 해에 우리가 맡았던 학교 기준 */
-  for(const k in (S.pcar2||{})){const i=k.lastIndexOf('|');if(k.slice(i+1)!==name)continue;const sch=k.slice(0,i);for(const a of S.pcar2[k])rows.push(Array.isArray(a)?{y:a[0],sch,g:a[1],pts:a[2],reb:a[3],ast:a[4],stl:a[5],blk:a[6]}:{...a,sch})}
+function careerRows(name,team){const rows=[];let dupOK=null;if(team){let n=0;for(const t in S.teams)for(const q of S.teams[t].players)if(q.name===name)n++;if(n>1){const me=(S.teams[team]||{players:[]}).players.find(q=>q.name===name);dupOK=new Set([team,me&&me.pho].filter(Boolean))}}/* 동명이인이 있으면 현재 팀·출신 팀 기록만 */
+  const pcarOK=!dupOK||team===S.school;(pcarOK&&S.pcar&&S.pcar[name]||[]).forEach(r=>rows.push({...r,sch:r.s||((S.coachCar||[]).find(c=>c.y===parseInt(r.y))||{}).school||S.school}));/* 그 해에 우리가 맡았던 학교 기준 */
+  for(const k in (S.pcar2||{})){const i=k.lastIndexOf('|');if(k.slice(i+1)!==name)continue;const sch=k.slice(0,i);if(dupOK&&!dupOK.has(sch))continue;for(const a of S.pcar2[k])rows.push(Array.isArray(a)?{y:a[0],sch,g:a[1],pts:a[2],reb:a[3],ast:a[4],stl:a[5],blk:a[6]}:{...a,sch})}
   rows.sort((a,b)=>(parseInt(a.y)||0)-(parseInt(b.y)||0));
-  const cur={};for(const rs of Object.values(S.stats))for(const r of Object.values(rs)){if(r.name!==name)continue;const c=cur[r.team]=cur[r.team]||{y:S.year+'(진행)',sch:r.team,g:0,pts:0,reb:0,ast:0,stl:0,blk:0};c.g+=r.g;c.pts+=r.pts;c.reb+=r.reb;c.ast+=r.ast;c.stl+=r.stl;c.blk+=r.blk}
+  const cur={};for(const rs of Object.values(S.stats))for(const r of Object.values(rs)){if(r.name!==name||(dupOK&&!dupOK.has(r.team)))continue;const c=cur[r.team]=cur[r.team]||{y:S.year+'(진행)',sch:r.team,g:0,pts:0,reb:0,ast:0,stl:0,blk:0};c.g+=r.g;c.pts+=r.pts;c.reb+=r.reb;c.ast+=r.ast;c.stl+=r.stl;c.blk+=r.blk}
   return rows.concat(Object.values(cur))}
 function transferLine(rows){const seq=[];for(const r of rows){if(!seq.length||seq[seq.length-1].s!==r.sch)seq.push({s:r.sch,y:r.y})}return seq.length>1?`<small>🔄 전학 기록: ${seq.map((q,i)=>(i?'→ ':'')+(parseInt(q.y)||'')+(String(q.y).includes('진행')?'년차(현재) ':'년차 ')+esc(q.s)).join(' ')}</small>`:''}
 function otherRec(team,name){const car=((S.pcar2&&S.pcar2[team+'|'+name])||[]).map(a=>Array.isArray(a)?{y:a[0],g:a[1],pts:a[2],reb:a[3],ast:a[4],stl:a[5],blk:a[6]}:a),cur=pSeasonNow(name,team);
-  const all=careerRows(name).filter(r=>r.g>0);const pg=(v,g)=>g?(v/g).toFixed(1):'-';
+  const all=careerRows(name,team).filter(r=>r.g>0);const pg=(v,g)=>g?(v/g).toFixed(1):'-';
   const tot=all.reduce((a,r)=>{a.g+=r.g;a.pts+=r.pts;a.reb+=r.reb;a.ast+=r.ast;a.stl+=r.stl;a.blk+=r.blk;return a},{g:0,pts:0,reb:0,ast:0,stl:0,blk:0});
   const row=(y,r)=>`<tr><td>${y}</td><td><small>${esc(r.sch||'')}</small></td><td>${r.g}</td><td>${pg(r.pts,r.g)}</td><td>${pg(r.reb,r.g)}</td><td>${pg(r.ast,r.g)}</td><td>${pg(r.stl,r.g)}</td><td>${pg(r.blk,r.g)}</td></tr>`;
   return `<h3>시즌 기록 (경기당)</h3>`+(all.length?`${transferLine(all)}<table><tr><th>연차</th><th>학교</th><th>경기</th><th>득점</th><th>리바</th><th>어시</th><th>스틸</th><th>블록</th></tr>${all.map(r=>row(r.y,r)).join('')}${row('<b>통산</b>',tot)}</table><small>지역예선·블록·본선·전국대회·국제전 기록이 모두 집계돼. (예선은 주전급 7명 기준)</small>`:'<small>집계된 기록이 아직 없어.</small>')}
