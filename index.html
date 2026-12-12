@@ -858,8 +858,9 @@ const userIn=T=>T.kind==='league'?T.teams.includes(S.school):T.blocks.some(b=>b.
 function boxPack(g){const pk=s=>s.roster.filter(p=>s.box[p.name].min>0).map(p=>{const x=s.box[p.name];return [p.name,p.pos,Math.round(x.min),x.pts,x.reb,x.ast,x.stl,x.blk,x.fgm,x.fga,x.tpm,x.tpa,x.pf,x.to||0]}).sort((a,b)=>b[3]-a[3]);return {qm:g.a.qs.slice(),qo:g.b.qs.slice(),me:pk(g.a),opp:pk(g.b)}}
 function trimBox(){const n=S.log.length;for(let i=0;i<n-150;i++)if(S.log[i].bx)delete S.log[i].bx}
 function statKeyOf(id){return {camp:'practice',local:'kan',league:'kan',block:'block',kok:'kok',national:'national',wlocal:'wkan',wfinal:'wkan',wnational:'wnat',wblock:'wblock',intl:'intl'}[id]||id}
+function recM(key,ta,tb,pa,pb){const m=(S.tmg=S.tmg||{})[key]=(S.tmg||{})[key]||{};for(const [t,d] of [[ta,pa-pb],[tb,pb-pa]]){const x=m[t]=m[t]||{g:0,s:0,min:999};x.g++;x.s+=d;x.min=Math.min(x.min,d)}}
 function addStats(key,g,ta,tb,winner){
-  const st=S.stats[key]=S.stats[key]||{};
+  const st=S.stats[key]=S.stats[key]||{};recM(key,ta,tb,g.a.roster.reduce((s,p)=>s+((g.a.box[p.name]||{}).pts||0),0),g.b.roster.reduce((s,p)=>s+((g.b.box[p.name]||{}).pts||0),0));
   for(const [side,tn] of [[g.a,ta],[g.b,tb]])for(const p of side.roster){const x=side.box[p.name];if(!(x.min>0))continue;const k=tn+'|'+p.name,r=st[k]=st[k]||{team:tn,name:p.name,pos:p.pos,yr:p.year||1,g:0,w:0,pts:0,reb:0,ast:0,stl:0,blk:0,fgm:0,fga:0,tpm:0,tpa:0,min:0};
     r.g++;if(tn===winner)r.w++;r.pts+=x.pts;r.reb+=x.reb;r.ast+=x.ast;r.stl+=x.stl;r.blk+=x.blk;r.fgm+=x.fgm;r.fga+=x.fga;r.tpm+=x.tpm;r.tpa+=x.tpa;r.to=(r.to||0)+(x.to||0);r.min+=x.min}
 }
@@ -930,7 +931,8 @@ function userMatchOf(T){const rd=tRound(T);if(!rd)return null;const me=ME(),m=rd
 const TMAX={block:3,kan:K.KAN_TMAX,national:K.NAT_TMAX,wkan:K.WKAN_TMAX,wnat:K.WNAT_TMAX,intl:3};
 const STAGE_LABEL={kok:'국민스포츠대회',block:'지방 블록 예선',kan:'현 예선',national:'인터하이',wkan:'겨울선발전 예선',wnat:'겨울선발전',intl:'국제 대회'};
 const dim=(v,c)=>v<=c?v:c+(v-c)*.4;/* 극단 기록 체감 */
-function scoreOf(r){const g=r.g;return r.pts/g+dim(r.reb/g,10)+1.5*r.ast/g+1.8*dim((r.stl||0)/g,2)+1.8*dim((r.blk||0)/g,2.5)+8*(r.w/g)}
+function scoreOf(r){const g=r.g,miss=r.fga?(r.fga-(r.fgm||0)):r.pts*.35,to=r.to!=null?r.to:r.pts*.1;/* PER 방식(슛 효율·턴오버 반영) + 팀 승률 */
+  const per=((r.pts+.9*dim(r.reb/g,10)*g+1.1*r.ast+1.5*dim((r.stl||0)/g,2)*g+1.2*dim((r.blk||0)/g,2.5)*g-.6*miss-.8*to)/g)*.62+4;return per+8*(r.w/g)}
 const perOf=r=>r.g?+(((r.pts+.9*r.reb+1.1*r.ast+1.5*r.stl+1.2*r.blk-.6*((r.fga||0)-(r.fgm||0)))/r.g)*.62+4).toFixed(1):0;
 const top4Of=p=>p?[p.champ,p.runner,...(p.semis||[])].filter(Boolean):null;
 function makeAwards(key,champion,top4){
@@ -954,7 +956,7 @@ function makeAwards(key,champion,top4){
     for(const r of cands)add(r);
     for(const r of cands){if(t.length>=5)break;if(!t.includes(r))t.push(r)}
     return t.sort((a,b)=>ORD[grp(a)]-ORD[grp(b)]||b.sc-a.sc)};
-  const best5=mkTeam(pool,3,mvp),pool2=pool.filter(r=>!best5.includes(r)),team2=mkTeam(pool2),team3=mkTeam(pool2.filter(r=>!team2.includes(r)));
+  const cm=((S.tmg||{})[key]||{})[champion],cap=cm&&cm.g>=3?((cm.min>=10&&cm.s/cm.g>=15)?5:(cm.min>=5&&cm.s/cm.g>=10)?4:3):3,best5=mkTeam(pool,cap,mvp),pool2=pool.filter(r=>!best5.includes(r)),team2=mkTeam(pool2),team3=mkTeam(pool2.filter(r=>!team2.includes(r)));
   const rest=pool2;
   const frm=r=>S.teams[r.team]?r.team:(((S.tmp[r.team]||{}).players||[]).find(x=>x.name===r.name)||{}).from||r.team;
   const sl=a=>a.map(r=>({team:frm(r),name:r.name,pos:r.pos,g:r.g,yr:r.yr||1,pts:+(r.pts/r.g).toFixed(1),reb:+(r.reb/r.g).toFixed(1),ast:+(r.ast/r.g).toFixed(1),stl:+((r.stl||0)/r.g).toFixed(1),blk:+((r.blk||0)/r.g).toFixed(1),per:perOf(r),ovr:(()=>{const t=S.teams[frm(r)],p=t&&t.players.find(x=>x.name===r.name);return p?Math.round(rawOvr(p)):0})()}));
@@ -1088,11 +1090,11 @@ function prefSeeds(pf){const L=pf.teams,r=S.pfRank&&S.pfRank[pf.n];
 function prefKO(id,label,list,nb){nb=nb||1;const bl=snakeBlocks(list,nb).map(b=>byeLayout(b)),T=makeKO(id,label,bl.map(x=>x.order),nb===2?'final':'none');T.byes=bl.flatMap(x=>x.byes);T.nb=nb;return T}
 function simBracket(list,key,nb){const r=nb>1?fastBlocks(list,key,nb):fastBracket(list,key);makeAwards(key,r[0],r.slice(0,4));return r}
 /* 가볍게 계산하는 대진 (경기 기록 없음): 순위 배열 반환 */
-function fastBox(a,b,w,key){const st=S.stats[key]=S.stats[key]||{};
-  for(const [t,o,win] of [[a,b,w===a],[b,a,w===b]]){const pl=S.teams[t].players.slice().sort((x,y)=>rawOvr(y)-rawOvr(x)).slice(0,7),tot=Math.round(62+(strength(t)-strength(o))*.5+(win?8:-4)+(R()-.5)*14);
+function fastBox(a,b,w,key){const st=S.stats[key]=S.stats[key]||{};const tots={};
+  for(const [t,o,win] of [[a,b,w===a],[b,a,w===b]]){const pl=S.teams[t].players.slice().sort((x,y)=>rawOvr(y)-rawOvr(x)).slice(0,7),tot=Math.round(62+(strength(t)-strength(o))*.5+(win?8:-4)+(R()-.5)*14);tots[t]=tot;
     const wt=pl.map((p,i)=>Math.pow(Math.max(rawOvr(p),20),2)*(i<5?1:.25)*(.7+R()*.6)),sw=wt.reduce((x,y)=>x+y,0);
     pl.forEach((p,i)=>{const sh=wt[i]/sw,big=/C|PF/.test(p.pos||''),gd=/PG|SG/.test(p.pos||'');const r=st[t+'|'+p.name]=st[t+'|'+p.name]||{team:t,name:p.name,pos:p.pos,g:0,w:0,pts:0,reb:0,ast:0,stl:0,blk:0};
-      r.g++;if(win)r.w++;r.pts+=Math.round(tot*sh);r.reb+=Math.round(sh*34*(big?1.5:.8));r.ast+=Math.round(sh*14*(gd?1.6:.8));if(R()<sh*3)r.stl++;if(R()<sh*2*(big?1.5:.5))r.blk++})}}
+      r.g++;if(win)r.w++;r.pts+=Math.round(tot*sh);r.reb+=Math.round(sh*34*(big?1.5:.8));r.ast+=Math.round(sh*14*(gd?1.6:.8));if(R()<sh*3)r.stl++;if(R()<sh*2*(big?1.5:.5))r.blk++})}recM(key,a,b,tots[a],tots[b])}
 function fastBracket(list,key){const {order,byes}=byeLayout(list),bs=new Set(byes),adv={};let al=order.slice(),first=true;al.forEach(t=>adv[t]=0);
   while(al.length>1){const n=[];let i=0;
     while(i<al.length){const a=al[i];if(first&&bs.has(a)){n.push(a);adv[a]++;i++;continue}
@@ -1443,7 +1445,7 @@ function yearEnd(){
   S.coachCar.push({y:S.year,res:(S.unemp&&S.unemp.res&&S.unemp.y===S.year)?1:0,school:S.unemp?((S.unemp.res&&S.unemp.y===S.year)?S.unemp.from:'무직'):S.school,pref:S.userPref,prefRank:S.yr.pref||0,prefN:S.yr.prefN||0,nat:S.yr.nat||'-',win:S.yr.win||'-',kor:S.yr.kor||'',intl:S.results.intl||'',natChamp:S.results.national||'',ovr:summary.ovr});S.yr={};
   aiCoachGrow();aiLegAdd();yearGrowth();dampAll();S.upk=userOvr();/* 졸업·신입생 교체 전 우리 최고 전력 — AI 하한 기준 */if(!K.NEWAI)aiCatchUp();coachMarket();
   {S.pcar=S.pcar||{};const ag={};for(const rows of Object.values(S.stats))for(const r of Object.values(rows)){if(r.team!==S.school)continue;const a=ag[r.name]=ag[r.name]||{y:S.year,s:S.school,g:0,pts:0,reb:0,ast:0,stl:0,blk:0};a.g+=r.g;a.pts+=r.pts;a.reb+=r.reb;a.ast+=r.ast;a.stl+=r.stl;a.blk+=r.blk}for(const n in ag)(S.pcar[n]=S.pcar[n]||[]).push(ag[n]);{S.pcar2=S.pcar2||{};const ag2={};for(const rows of Object.values(S.stats))for(const r of Object.values(rows)){if(r.team===S.school)continue;const k=r.team+'|'+r.name,x=ag2[k]=ag2[k]||[S.year,0,0,0,0,0,0];x[1]+=r.g;x[2]+=r.pts;x[3]+=r.reb;x[4]+=r.ast;x[5]+=r.stl;x[6]+=r.blk}for(const k in ag2)(S.pcar2[k]=S.pcar2[k]||[]).push(ag2[k]);const ks=Object.keys(S.pcar2);if(ks.length>90000)for(const k of ks.slice(0,ks.length-90000))delete S.pcar2[k]}}
-  S.tmp={};S.stats={};S.results={};if(S.pAw&&S.pAw.length>6000)S.pAw=S.pAw.slice(-6000);S.intl=null;
+  S.tmp={};S.stats={};S.tmg={};S.results={};if(S.pAw&&S.pAw.length>6000)S.pAw=S.pAw.slice(-6000);S.intl=null;
   S.year++;S.gy++;if(S.kanSeedsNext){S.kanSeeds=S.kanSeedsNext;S.kanSeedsNext=null}
   for(const t of Object.keys(S.teams)){let n=0;for(const p of S.teams[t].players)if((p.year||1)>=3)n+=S.teams[t].active.includes(p.name)?5:1;addChem(t,-Math.min(30,n))}
   for(const t of Object.keys(S.teams)){const tmR=S.teams[t],rem=tmR.players.filter(q=>(q.year||1)+1<=3).map(q=>rawOvr(q)).sort((a,b)=>b-a),ref5=rem.length?rem[Math.min(4,rem.length-1)]:0;for(const p of tmR.players){p.year=(p.year||1)+1;if(p.year>3){p.year=1;if(p.b){if(K.NEWAI&&t!==S.school){const bb=K.AI_BB*clamp(((S.aiLeg||{})[t]||0)/20,0,1.2);for(const k of STAT_KEYS)p.b[k]=Math.min(K.STAT_MAX,p.b[k]+bb)}for(const k of STAT_KEYS)p[k]=p.b[k]}if(p.gr0==null)p.gr0=p.gr||1.1;p.gr=p.gr0;/* 환생해도 성장잠재력은 누적하지 않음 */if(p.b&&((p.core&&!(SIXTH[t]||[]).includes(p.name))||t===S.school)){const ob=rawOvr({...p,...p.b}),need=K.RB_R*ref5;if(need>ob){const d=Math.min(K.RB_MAX,need-ob);for(const k of STAT_KEYS){p.b[k]=Math.min(K.STAT_MAX,p.b[k]+d);p[k]=p.b[k]}}}p.condition=100}}}
