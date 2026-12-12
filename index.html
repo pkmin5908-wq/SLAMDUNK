@@ -145,23 +145,24 @@ const ROLE_OVR={
  '강백호':['에너자이저','파워 빅']};
 function roleScores(p){
   const ps=String(p.pos||'SF').toUpperCase().split('/').map(x=>x.trim()),has=x=>ps.includes(x),big=has('C')||has('PF'),bigP=ps[0]==='C'||ps[0]==='PF',G=has('PG')||has('SG'),wing=(has('SF')||has('SG')||has('F')||has('PF'))&&!has('C');
-  const v=k=>p[k]||50,L=[];
-  if(has('PG'))L.push(['플레이메이커',v('pass')*.55+v('skill')*.25+v('spd')*.2-Math.max(0,v('shoot')-v('pass'))*.4]);
-  if(G&&v('three')>=95&&v('pass')>=95&&v('skill')>=90)L.push(['듀얼 가드',(v('three')+v('pass')+v('skill'))/3]);
-  if((has('SG')||has('G'))&&v('three')>=100)L.push(['스팟업 슈터',v('three')*.8+v('shoot')*.2]);
-  if(!big&&v('three')>=90&&v('def')>=100)L.push(['3&D',(v('three')+v('def'))/2]);
+  const v=k=>p[k]||50,L=[],AV=()=>['shoot','three','pass','skill','spd','physical','reb','def'].reduce((a,k)=>a+v(k),0)/8;
+  if(has('PG'))L.push(['플레이메이커',v('pass')*.55+v('skill')*.25+v('spd')*.2-Math.max(0,v('shoot')-v('pass'))*.4-6]);
+  if(G&&v('three')>=78&&v('pass')>=78&&v('skill')>=74)L.push(['듀얼 가드',(v('three')+v('pass')+v('skill'))/3]);
+  if((has('SG')||has('G'))&&v('three')>=85)L.push(['스팟업 슈터',v('three')*.8+v('shoot')*.2]);
+  if(!big&&v('three')>=74&&v('def')>=82)L.push(['3&D',(v('three')+v('def'))/2]);
   const scor=v('shoot')*.6+v('three')*.4;
-  if(wing&&!has('PG')&&ps[0]!=='SG'&&scor>=100&&v('spd')>=95&&v('skill')>=90)L.push(['스윙맨',scor*.5+v('spd')*.25+v('skill')*.25]);
-  if((has('SF')||has('F'))&&!has('PG')&&!bigP&&v('spd')>=82&&v('skill')>=84&&v('three')<=100)L.push(['슬래셔',v('spd')*.4+v('skill')*.3+v('physical')*.3+(v('three')<90?4:0)]);
-  if((has('SF')||has('PF')||has('F'))&&v('pass')>=100&&v('skill')>=95)L.push(['포인트 포워드',(v('pass')+v('skill'))/2]);
-  if((has('SF')||has('PF')||has('F'))&&!has('C')&&v('three')>=75&&v('physical')>=80&&v('reb')>=84&&(p.ht||0)>=186)L.push(['코너맨',v('physical')*.4+v('reb')*.3+v('three')*.3+6]);
-  if(bigP&&v('three')>=80)L.push(['스트레치 빅',v('three')+4]);
-  if(bigP&&v('pass')>=90&&v('skill')>=80)L.push(['플레이메이커 빅',(v('pass')+v('skill'))/2+18]);
-  if(bigP&&v('physical')>=90&&v('reb')>=90)L.push(['파워 빅',v('physical')*.5+v('reb')*.5+4]);
-  if(bigP&&v('shoot')>=100&&v('skill')>=90&&v('spd')>=80&&v('physical')>=80&&v('three')<=80)L.push(['피니셔',v('shoot')*.5+v('skill')*.3+v('physical')*.2]);
-  if(!bigP&&v('def')>=105&&v('shoot')<=v('def')-15&&v('three')<100)L.push(['락다운 디펜더',v('def')*.8+(v('def')-v('shoot'))*.2+8]);
-  if(bigP&&v('def')>=105&&(p.ht||0)>=188)L.push(['림 프로텍터',v('def')*.7+v('reb')*.3-6]);
-  if(v('reb')>=95&&v('spd')>=100&&!big)L.push(['에너자이저',v('reb')*.5+v('spd')*.5]);
+  if(wing&&!has('PG')&&ps[0]!=='SG'&&scor>=84&&v('spd')>=80&&v('skill')>=75)L.push(['스윙맨',scor*.5+v('spd')*.25+v('skill')*.25]);
+  if((has('SF')||has('F'))&&!has('PG')&&!bigP&&v('spd')>=74&&v('skill')>=76&&v('three')<=95)L.push(['슬래셔',v('spd')*.4+v('skill')*.3+v('physical')*.3+(v('three')<90?4:0)]);
+  if((has('SF')||has('PF')||has('F'))&&v('pass')>=84&&v('skill')>=78)L.push(['포인트 포워드',(v('pass')+v('skill'))/2]);
+  if((has('SF')||has('PF')||has('F'))&&!has('C')&&v('three')>=68&&v('physical')>=72&&v('reb')>=76&&(p.ht||0)>=186)L.push(['코너맨',v('physical')*.4+v('reb')*.3+v('three')*.3+6]);
+  if(bigP&&v('three')>=70)L.push(['스트레치 빅',v('three')+4]);
+  if(bigP&&v('pass')>=80&&v('skill')>=72)L.push(['플레이메이커 빅',(v('pass')+v('skill'))/2+18]);
+  if(bigP&&v('physical')>=80&&v('reb')>=80)L.push(['파워 빅',v('physical')*.5+v('reb')*.5-2]);
+  if(bigP&&v('shoot')>=80&&v('skill')>=70&&v('spd')>=64&&v('physical')>=64&&v('three')<=v('shoot')-12)L.push(['피니셔',v('shoot')*.5+v('skill')*.3+v('physical')*.2]);
+  if(!bigP&&v('def')>=84&&v('def')>=AV()+14&&v('shoot')<=v('def')-10&&v('three')<85)L.push(['락다운 디펜더',v('def')*.8+(v('def')-v('shoot'))*.2+10]);
+  if(bigP&&v('def')>=88&&(p.ht||0)>=188)L.push(['림 프로텍터',v('def')*.7+v('reb')*.3-6]);
+  if(v('reb')>=70&&v('spd')>=80&&v('physical')>=72&&!big)L.push(['에너자이저',v('reb')*.4+v('spd')*.4+v('physical')*.2+4]);
+  {const ks=['shoot','three','pass','skill','spd','physical','reb','def'].map(k=>v(k)),av=ks.reduce((x,y)=>x+y,0)/8;if(av>=76&&Math.min(...ks)>=64)L.push(['올라운더',av+2])}/* 전 능력치가 고르게 높은 선수 */
   return L.sort((a,b)=>b[1]-a[1]);
 }
 function rolesOf(p){
@@ -516,8 +517,15 @@ const GIV=['동욱','재현','성민','지호','상우','민혁','태민','준�
 const SYL=['민','준','서','현','우','진','도','지','승','태','재','성','동','상','영','건','찬','하','시','주','정','석','철','수','훈','혁','규','병','종','광','기','범','원','윤','한','호','빈','환','웅','일'];
 const SUR2=SUR.concat(['노','하','마','구','진','심','탁','방','채','천']);
 function setOvrTo(p,target){for(let i=0;i<40;i++){const d=target-rawOvr(p);if(Math.abs(d)<.15)break;for(const k of STAT_KEYS)p[k]=clamp(p[k]+d*.9,20,K.STAT_MAX)}}
+/* 포지션별 개성(능력치 치우침): 생성 선수마다 하나씩 무작위로 부여 */
+const ARCH={
+ PG:[{pass:12,skill:8,spd:4,three:-4},{three:10,pass:8,skill:6,reb:-4},{three:12,shoot:6,pass:-4},{def:14,spd:6,shoot:-8,three:-6},{}],
+ SG:[{three:14,shoot:6,def:-8,physical:-4},{three:8,def:12,shoot:-4},{shoot:8,spd:6,skill:8,three:4},{spd:10,skill:8,physical:4,three:-10},{}],
+ SF:[{spd:10,skill:8,physical:4,three:-12},{physical:8,reb:8,three:6,skill:-6},{shoot:8,three:8,spd:6,skill:6,reb:-6},{pass:14,skill:10,reb:-4},{def:10,spd:4,shoot:-8},{}],
+ PF:[{physical:10,reb:10,three:-10,spd:-6},{three:22,shoot:4,physical:-6,reb:-4},{pass:16,skill:12,physical:-6},{shoot:12,skill:6,spd:4},{}],
+ C:[{def:14,reb:6,spd:-6,shoot:-6},{physical:8,reb:10},{pass:18,skill:12},{shoot:12,skill:8,spd:6},{three:24,physical:-8},{}]};
 function mkPlayer(name,pos,ht,ovrT,o={}){const off=OFF[corePos(pos)]||OFF.SF,p={name,pos,year:1,ht:ht||HT[corePos(pos)],wt:o.wt||Math.round(((ht||HT[corePos(pos)])-100)*.85),number:o.number||ri(1,45),condition:100,gr:o.gr||1.1};
-  for(const k of STAT_KEYS)p[k]=60+(off[k]||0);setOvrTo(p,ovrT);return p}
+  const AR=ARCH[corePos(pos)]||ARCH.SF,ad=AR[ri(0,AR.length-1)];for(const k of STAT_KEYS)p[k]=60+(off[k]||0)+(ad[k]||0);setOvrTo(p,ovrT);return p}
 function snapshot(p){p.y0=p.year||1;p.b={};for(const k of STAT_KEYS)p.b[k]=p[k]}
 function genKoreanTeam(used,base){const ps=[];for(let i=0;i<10;i++){let nm;do{nm=SUR[ri(0,SUR.length-1)]+GIV[ri(0,GIV.length-1)]}while(used.has(nm));used.add(nm);const pos=POS5[i%5],o=i<5?base+ri(-3,3):base-8-ri(0,6);ps.push(mkPlayer(nm,pos,HT[pos]+ri(-3,3),o,{number:i+4,gr:1.0+R()*.2}))}return ps}
 
@@ -529,7 +537,7 @@ function genFromRoster(r,target,used){const off=shuffle([-2,-1,0,1,2]),rest=r.sl
   return ps}
 function loadTeam(name,used,genOvr){
   const d=DATA.teams[name];let ps;
-  if(d){ps=d.players.map(q=>{const p={...q,condition:100,gr:q.growthRate||1.1};delete p.growthRate;delete p.potentialOvr;delete p.htEst;delete p.wtEst;delete p.yearEst;delete p.gt;delete p.jp;for(const k of STAT_KEYS)p[k]=q[k]||60;p.year=q.year||1;used.add(p.name);return p});}
+  if(d){ps=d.players.map(q=>{const p={...q,condition:100,gr:q.growthRate||1.1};delete p.growthRate;delete p.potentialOvr;delete p.htEst;delete p.wtEst;delete p.yearEst;delete p.gt;delete p.jp;for(const k of STAT_KEYS)p[k]=q[k]||60;p.year=q.year||1;used.add(p.name);{const vs=STAT_KEYS.map(k=>p[k]);if(Math.max(...vs)-Math.min(...vs)<=8){/* 능력치가 거의 평평한 생성 선수에게 포지션별 개성 부여(OVR 유지) */const o0=rawOvr(p),AR=ARCH[corePos(p.pos)]||ARCH.SF,ad=AR[ri(0,AR.length-1)];for(const k of STAT_KEYS)p[k]=clamp(p[k]+(ad[k]||0),20,K.STAT_MAX);setOvrTo(p,o0)}}return p});}
   else ps=genOvr!=null?(DATA.rosters&&DATA.rosters[name]&&DATA.rosters[name].length>=5?genFromRoster(DATA.rosters[name],genOvr,used):genTeamOvr(used,genOvr)):genKoreanTeam(used,56+Math.round(R()*14));
   if(!d)ps.forEach((p,i)=>{p.year=[3,2,1][i%3]});
   ps.forEach(snapshot);
@@ -1318,8 +1326,15 @@ function buildWinNational(qual){aiPrep(qual);
 }
 function userDepth(T,u){const h=T.history;for(let i=h.length-1;i>=0;i--){if(h[i].matches.some(x=>x.a===u||x.b===u)){const k=h.length-1-i;if(k===0)return h[i].matches.find(x=>x.a===u||x.b===u).w===u?'우승':'준우승';return ['','4강','8강','16강'][k]||'32강 이하'}}return '-'}
 function setStage(st){S.stage=st;S.cur=null;S.msg=''}
+function buildIntro(k){const me=S.school,pf=S.userPref,tm=S.teams[me];if(!tm)return null;
+  const by=t=>lineup(t).slice().sort((a,b)=>rawOvr(b)-rawOvr(a)),L=Object.keys(S.teams).filter(x=>S.prefOf[x]===pf).sort((a,b)=>strength(b)-strength(a)),r=Math.max(1,L.indexOf(me)+1);
+  const all=Object.keys(S.teams).map(t=>[t,strength(t)]).sort((a,b)=>b[1]-a[1]),nr=all.findIndex(x=>x[0]===me)+1,g=S.boardG||boardGoal();
+  const ps=by(me),ace=ps[0],riv=L.filter(t=>t!==me).slice(0,2).map(t=>{const a=by(t)[0];return {t,ovr:+strength(t).toFixed(1),ace:a?a.name:'',pos:a?a.pos:'',ao:a?+rawOvr(a).toFixed(0):0}});
+  const rc=S.recap&&S.recap.y===S.year-1?S.recap.yr:null,last=rc?(k==='sum'?(rc.nat&&rc.nat!=='-'?'인터하이 '+rc.nat:'인터하이 본선 미진출'):(rc.win&&rc.win!=='-'?'겨울선발전 '+rc.win:'겨울선발전 본선 미진출')):'';
+  const lines=k==='sum'?['"드디어 시작이네. 연습한 만큼만 보여주자!"','"여름은 길지 않아. 한 경기 한 경기에 다 쏟아붓자."','"긴장되지만… 해보자고!"']:['"마지막 큰 무대야. 후회 없이 뛰자."','"겨울에도 우리가 코트의 주인이다!"','"여기서 한 번 더 올라가 보자."'];
+  return {k,me,pf,ovr:+strength(me).toFixed(1),r,n:L.length,nr,tot:all.length,goal:g.txt,last,ace:ace?{n:ace.name,pos:ace.pos,o:+rawOvr(ace).toFixed(0)}:null,five:ps.map(p=>({n:p.name,pos:p.pos,o:+rawOvr(p).toFixed(0)})),riv,line:lines[Math.floor(R()*lines.length)],y:S.year}}
 function startTourneyStage(){
-  const id=S.stage;S.userPref=S.prefOf[S.school];
+  const id=S.stage;S.userPref=S.prefOf[S.school];if(!S.unemp&&(id==='local'||id==='wlocal'))S.intro=buildIntro(id==='local'?'sum':'win');
   if(id==='local'){S.qual={place:{}};S.cur=S.userPref==='가나가와'?buildKanLocal('local','인터하이 가나가와 예선'):prefKO('local',`인터하이 ${S.userPref} 예선`,prefSeeds(PF(S.userPref)),prefNB(S.userPref))}
   else if(id==='wlocal'){S.cur=S.userPref==='가나가와'?buildKanLocal('wlocal','겨울선발전 가나가와 예선'):prefKO('wlocal',`겨울선발전 ${S.userPref} 예선`,prefSeeds(PF(S.userPref)),prefNB(S.userPref))}
 }
@@ -1540,9 +1555,17 @@ function takeJob(t){S.moves.push({y:S.year,from:S.school,to:t});const oldS=S.sch
 /* ---------- 이사장 해임 · 무직 · 구직센터 ---------- */
 const DREC={'-':-1,'32강 이하':0,'16강':1,'8강':2,'4강':3,'준우승':4,'우승':5},dr_=v=>(v&&DREC[v]!==undefined)?DREC[v]:-1;
 function boardGoal(){const pf=S.userPref,list=Object.keys(S.teams).filter(x=>S.prefOf[x]===pf).sort((a,b)=>strength(b)-strength(a)),r=Math.max(1,list.indexOf(S.school)+1);
-  if(r===1)return {r,lv:2,txt:'인터하이 또는 겨울선발전 8강 이상'};
-  if(r<=3)return {r,lv:0,txt:'인터하이 또는 겨울선발전 본선 진출'};
-  const pl=Math.max(1,r-1);return {r,lv:-1,pl,txt:`인터하이 또는 겨울선발전 본선 진출 (또는 ${S.userPref} 현 예선 ${pl}위 이내)`}}
+  const all=Object.keys(S.teams).map(t=>[t,strength(t)]).sort((a,b)=>b[1]-a[1]),nr=Math.max(1,all.findIndex(x=>x[0]===S.school)+1),T='인터하이 또는 겨울선발전 ';
+  const pl=Math.max(1,r-1);let g;
+  if(nr<=3)g={lv:4,txt:T+'우승 도전 (준우승 이상이면 달성)'};
+  else if(nr<=10)g={lv:3,txt:T+'4강 이상'};
+  else if(nr<=30)g={lv:2,txt:T+'8강 이상'};
+  else if(nr<=100)g={lv:0,txt:T+'본선 진출'};
+  else if(nr<=400)g={lv:-1,pl,txt:`${T}본선 진출 (또는 ${pf} 현 예선 ${pl}위 이내)`};
+  else{const q=r<=4?4:pl;g={lv:-1,pl:q,txt:`${pf} 현 예선 ${q}위 이내 (본선 진출 시에도 달성)`}}
+  /* 현 안에서 4위 이하면 전국 순위가 높아도 부담을 낮춘다 */
+  if(r>=4&&g.lv>0)g={lv:-1,pl,txt:`${T}본선 진출 (또는 ${pf} 현 예선 ${pl}위 이내)`};
+  g.r=r;g.nr=nr;return g}
 function boardEval(){if(S.unemp)return null;const g=S.boardG||boardGoal(),y=S.yr||{},d=Math.max(dr_(y.nat),dr_(y.win)),title=y.nat==='우승'||y.win==='우승';
   const grace=S.year<=(S.joinY||1),met=title||(g.lv>=0?d>=g.lv:(d>=0||(y.pref>=1&&y.pref<=g.pl)));const res={y:S.year,met,grace,goal:g.txt,school:S.school};
   if(grace){res.warn=S.warn||0}else if(met){S.warn=0;res.warn=0}else{S.warn=(S.warn||0)+1;res.warn=S.warn;if(S.warn>=2)res.fire=true}
@@ -1552,7 +1575,7 @@ function fireUser(bv){const old=S.school;S.fires=S.fires||[];S.fires.push({y:bv.
   userLeaves(old);S.sOffers=null;S.xfer=null;S.stage='offer';S.month=1;S.captain=null}
 function resignUser(){if(S.unemp)return false;const old=S.school,mid=!!(S.cur&&!S.cur.done);
   S.unemp={y:S.year,from:old,res:1,jobs:null,cool:{},apps:0,offers:[],mo:0,msg:`${old} 감독직에서 사임했어.${mid?' 진행 중인 대회는 코치가 임시 감독으로 마저 치러.':''}`};
-  S.warn=0;S.board=null;S.sOffers=null;S.xfer=null;S.lastDone=null;S.prac=false;userLeaves(old);S.captain=null;jobRefresh();return true}
+  S.warn=0;S.board=null;S.intro=null;S.sOffers=null;S.xfer=null;S.lastDone=null;S.prac=false;userLeaves(old);S.captain=null;jobRefresh();return true}
 function aiCoachMonthly(){const C=S.coaches,pool=S.cPool;for(const t of Object.keys(C)){const c=C[t];if(!c||c.fixed||t===S.school||R()>(c.named?.002:.006))continue;
   const fired=R()<.45;delete C[t];c.idle=0;pool.push(c);cNews(`${c.n} 감독이 ${t}에서 ${fired?'해임됐어':'사임했어'}.`,c.o>=75);
   const n=(R()<.65&&pickFromPool(t))||genCoach(...coachRange(t));n.yrs=0;C[t]=n;cNews(`${t}는 ${n.n} 감독을 새로 선임했어 (OVR ${n.o}).`,n.o>=80)}}
@@ -1592,7 +1615,7 @@ function setAutoCaps(){const [c,v]=autoCaps(S.school);S.captain=c;S.vice=v;S.cap
 function setCaptain(n){const tm=S.teams[S.school];if(tm&&tm.players.some(p=>p.name===n)){S.captain=S.captain===n?null:n;if(S.vice===n)S.vice=null}}
 function setVice(n){const tm=S.teams[S.school];if(tm&&tm.players.some(p=>p.name===n)){S.vice=S.vice===n?null:n;if(S.captain===n)S.captain=null}}
 function xferCan(team,name){const neg=S.coach.stats.neg,p=S.teams[team]&&S.teams[team].players.find(x=>x.name===name);if(!p)return {ok:false,why:'선수 없음'};const o=rawOvr(p);
-  if(neg<100&&neg<o)return {ok:false,why:`협상능력(${neg})이 선수 OVR(${o.toFixed(0)})보다 낮아 제안할 수 없어.`,o};return {ok:true,o}}
+  return {ok:true,o}}
 /* ---------- 팀 위상 · 선수 만족도 ---------- */
 const TRAD={top:100,s80:70,s70:45,low:20},SAT_K=1.0,SAT_CAP=35,SAT_UNH=55,SAT_TOP=25;
 const notable=t=>!!(DATA&&DATA.teams&&DATA.teams[t]);
@@ -1646,7 +1669,7 @@ function xferFit(pref,team,p){const me=S.school,c=S.coachCar[S.coachCar.length-1
   if(pref==='growth')return (S.coach.stats.mgmt||50)>=60;
   return strength(me)>=strength(team)-3}
 function xferChance(team,name,give,promise){const c=xferCan(team,name);if(!c.ok)return 0;const o=c.o,neg=S.coach.stats.neg,[lo,hi]=o<70?[.2,.5]:o<80?[.1,.2]:[.05,.15];
-  const m=clamp((neg-o)/30,0,1);let p=lo+(hi-lo)*m;if(o>=100&&neg>=100)p=Math.max(p,o>=110?.10:.15);if(S.xfer.tries[team+'|'+name])p*=.7;
+  const m=clamp((neg-o)/40,-1,1);let p=m>=0?lo+(hi-lo)*m:Math.max(.02,lo*(1+m*.9));if(o>=100&&neg>=100)p=Math.max(p,o>=110?.10:.15);if(S.xfer.tries[team+'|'+name])p*=.7;
   const tp=S.teams[team].players.find(x=>x.name===name),gp=give&&S.teams[S.school].players.find(x=>x.name===give);
   if(gp)p*=clamp(1+(rawOvr(gp)-o)*.02,.6,1.3);
   if(tp&&promise){const pref=xferPref(team,tp);p*=promise===pref?1.6:.8;if(xferFit(pref,team,tp))p*=1.25}
@@ -2093,7 +2116,17 @@ function renderPre(){
   else if(!P.res)h+=`<p>${P.k==='kokl'?'대표팀이 떠난 한 달, 남은 선수들은 어떻게 할까?':P.k==='out'?'대회가 끝날 때까지':P.days>=7?'대회 시작까지 일주일.':'지역 블록 예선까지 3일.'} 어떻게 보낼까?</p>`+o.map(x=>`<button class="btn wide" data-pre="${x.id}"><b>${x.n}</b><br><small>${esc(x.d)}</small></button>`).join('');
   else h+=P.res.out.map(t=>`<p class="${t.startsWith('✨')?'gold':t.startsWith('⚠')?'lose':''}">${esc(t)}</p>`).join('')+`<button class="primary" id="preGo">${P.k==='kokl'?'국민스포츠대회 개막!':P.k==='out'?'일정 계속':P.k==='block'?'블록 예선 시작':'대회장으로!'}</button>`;
   $('main').innerHTML=h+'</div>';window.scrollTo(0,0)}
-function render(){if(S&&S.teams&&S.teams[S.school]&&!S.capDone&&!S.captain&&!S.vice)setAutoCaps();renderTop();if(UI.welcome&&!MG.game){renderWelcome();return}(S.unemp&&!MG.game&&['ops','dash','players','train','match','analysis','tour'].includes(UI.tab)?renderUnemp:S.lastDone&&!MG.game&&['dash','match','tour','train','ops','analysis'].includes(UI.tab)?renderDone:S.pre&&!MG.game&&['dash','match','tour','train','ops','analysis'].includes(UI.tab)?renderPre:({ops:renderOps,dash:renderDash,players:renderPlayers,train:renderTrain,match:renderMatchTab,analysis:renderAnalysis,tour:renderTour,career:renderCareer,kor:renderKor})[UI.tab])();maybeAwards()}
+function renderIntro(){const I=S.intro,sum=I.k==='sum',nm=t=>esc(t);
+  let h=`<div class="card2"><h2>${sum?'🏀 '+I.y+'년차 인터하이 개막':'❄️ '+I.y+'년차 겨울선발전 개막'}</h2><p class="gold">${esc(I.line)}</p>`;
+  h+=`<p class="adv">${sum?'전국 고교 최강을 가리는 여름 대회. '+esc(I.pf)+' 현 예선에서 시작해 지방 블록 예선을 거쳐, 본선 토너먼트에서 전국 1위를 가린다.':'3학년의 마지막 무대이자 다음 시즌 전력을 가늠하는 겨울 대회. '+esc(I.pf)+' 현 예선과 지역 결승을 통과해야 본선에 오른다.'}</p>`;
+  h+=`<h3>📋 우리 팀 소개</h3><p>${logoOf(I.me,28)} <b>${nm(I.me)}</b> · OVR <b>${I.ovr}</b><br><small>${esc(I.pf)} 현 ${I.r}위 / ${I.n}팀 · 전국 ${I.nr}위 / ${I.tot}팀${I.last?' · 작년 '+esc(I.last):''}</small></p>`;
+  h+=`<p>${I.five.map(p=>`<small>${esc(p.pos)} <b>${esc(p.n)}</b> ${p.o}</small>`).join(' · ')}</p>`;
+  if(I.ace)h+=`<p>⭐ 에이스 <b>${esc(I.ace.n)}</b> (${esc(I.ace.pos)} · OVR ${I.ace.o})</p>`;
+  if(I.riv.length)h+='<h3>🔎 현 예선 라이벌</h3>'+I.riv.map(o=>`<div class="offer">${logoOf(o.t,32)}<span><b>${esc(o.t)}</b><small>OVR ${o.ovr}${o.ace?' · 에이스 '+esc(o.ace)+' ('+esc(o.pos)+' '+o.ao+')':''}</small></span></div>`).join('');
+  if(!S.unemp)h+=`<h3>🏛️ 이사장 목표</h3><p>${esc(I.goal)}</p>`;
+  h+=`<button class="primary" id="introGo">${sum?'🏀 인터하이 시작!':'❄️ 겨울선발전 시작!'}</button></div>`;
+  $('main').innerHTML=h;window.scrollTo(0,0)}
+function render(){if(S&&S.teams&&S.teams[S.school]&&!S.capDone&&!S.captain&&!S.vice)setAutoCaps();renderTop();if(UI.welcome&&!MG.game){renderWelcome();return}(S.unemp&&!MG.game&&['ops','dash','players','train','match','analysis','tour'].includes(UI.tab)?renderUnemp:S.intro&&!MG.game&&['dash','match','tour','train','ops','analysis'].includes(UI.tab)?renderIntro:S.lastDone&&!MG.game&&['dash','match','tour','train','ops','analysis'].includes(UI.tab)?renderDone:S.pre&&!MG.game&&['dash','match','tour','train','ops','analysis'].includes(UI.tab)?renderPre:({ops:renderOps,dash:renderDash,players:renderPlayers,train:renderTrain,match:renderMatchTab,analysis:renderAnalysis,tour:renderTour,career:renderCareer,kor:renderKor})[UI.tab])();maybeAwards()}
 function stageLabel(){const st=S.stage,m=monthOf();const n={offer:'전학 제안',train:`인터하이 준비 ${S.tw}/${K.WPM}주`,local:`인터하이 ${S.userPref} 현 예선`,league:`${S.userPref} 최종예선`,block:'지방 블록 예선',wblock:'겨울선발전 지방 블록',national:'인터하이 본선',camp:'전지훈련',kok:'국민스포츠대회',kokEnd:'국민스포츠대회 종료',prep:`겨울선발전 연습 ${S.tw}/${K.WPM}주`,wlocal:`겨울선발전 ${S.userPref} 현 예선`,wfinal:'겨울선발전 지역 결승',wnational:'겨울선발전 본선',event:'12월 이벤트',intlPrep:'U19 대표팀 선발',intl:S.cur&&S.cur.kind2==='national'?'U19 FIBA 농구월드컵':'한일 교류전',yearend:'연말 결산'}[st]||st;return `${S.year}년차 ${m}월 · ${n}`}
 function nextActionLabel(){const st=S.stage;if(S.unemp)return '다음 달로';if(S.cur&&!S.cur.done&&['local','league','block','national','wblock','wlocal','wfinal','wnational','intl','prep','kok'].includes(st)){return st==='prep'?'연습경기':'대회 다음 경기'}
   if(S.prac&&(st==='train'||st==='prep'))return '이번 주 연습경기';return ({offer:'전학 제안 보기',train:'이번 주 훈련',prep:'이번 주 훈련',camp:'전지훈련 선택',kok:'대표팀 선발',event:'12월 이벤트',intlPrep:'U19 대표팀 선발',yearend:'연말 결산'})[st]||'다음'}
@@ -2640,6 +2673,7 @@ document.addEventListener('click',e=>{
   {const cb=t.closest('[data-cl]');if(cb&&MG.game&&MG.phase==='clutch'){MG.game.a.clutch=cb.dataset.cl;MG.phase='play';renderMatchAll();mStep();return}}
   {const pb=t.closest('[data-pre]');if(pb){resolvePre(pb.dataset.pre);save();render();return}}
   if(t.closest('#campGo')){startLive();return}
+  if(t.closest('#introGo')){S.intro=null;save();render();return}
   if(t.closest('#finGo')){finishFin();UI.tab='tour';save();render();return}
   if(t.closest('#preGo')){const kk=S.pre&&S.pre.k;finishPre();if(kk==='kokl')kokStart();UI.tab='tour';save();render();return}
   if(t.closest('#goMatch2')){startLive();return}
